@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>语桥通世界 | 中外手语视频并排对比</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* 宣纸淡米色基调 + 水墨纹理 */
+        :root {
+            --bg-paper: #FEF9EF;      /* 宣纸浅米 */
+            --bg-cream: #FDF8F0;
+            --ink-dark: #2C2A29;
+            --ink-soft: #5B5B5B;
+            --accent-jade: #4A7B6D;
+            --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+            --border-radius-card: 24px;
+            
+            /* 六大板块色（新增2个） */
+            --color-nature: #C5E0D8;   /* 山河自然：淡青 */
+            --color-heritage: #E0CFB1; /* 文脉传承：淡赭 */
+            --color-exchange: #C5D9E8; /* 文明互通：淡蓝 */
+            --color-modern: #D6D2CB;   /* 时代生活：淡灰 */
+            --color-history: #D4B59E;  /* 中国历史：浅棕 */
+            --color-tcm: #A0C3D9;      /* 中医文化：浅蓝绿 */
+        }
+        body {
+            background-color: var(--bg-paper);
+            font-family: 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+            color: var(--ink-dark);
+            line-height: 1.5;
+            opacity: 0;
+            animation: fadeInScroll 0.8s ease-out forwards;
+        }
+        @keyframes fadeInScroll {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        /* 水墨背景：山水线条 + 竹叶纹样 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" opacity="0.06"><path fill="none" stroke="%23333" stroke-width="1.2" d="M0 600 Q 200 400 400 550 T 800 500 T 1200 650" stroke-linecap="round"/><path fill="none" stroke="%23333" stroke-width="0.8" d="M100 800 Q 350 700 550 780 T 950 750" stroke-linecap="round"/><path d="M230 230 Q245 220 255 235 Q265 250 250 260" stroke="%234a7b6d" fill="none" stroke-width="1.2"/><path d="M980 180 L990 170 L1000 185 L1010 175" stroke="%234a7b6d" fill="none" stroke-width="1"/><circle cx="200" cy="200" r="18" fill="none" stroke="%234a7b6d" stroke-width="1.2"/><circle cx="900" cy="300" r="24" fill="none" stroke="%234a7b6d" stroke-width="1"/></svg>');
+            background-repeat: repeat;
+            background-size: 400px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        /* 卷轴边框效果：给主容器加类似卷轴头装饰 */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 1.8rem 2rem;
+            position: relative;
+            z-index: 2;
+            background: rgba(254, 249, 239, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(74, 123, 109, 0.25);
+            position: relative;
+        }
+        .logo {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            font-size: 2rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--ink-dark) 0%, var(--accent-jade) 80%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .logo i {
+            background: none;
+            color: var(--accent-jade);
+            font-size: 2rem;
+        }
+        .sub {
+            color: var(--ink-soft);
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        /* 分类标签组 */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.2rem;
+            margin: 2rem 0 2rem;
+        }
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .cat-btn {
+            background: transparent;
+            border: 1px solid rgba(44, 42, 41, 0.15);
+            padding: 0.5rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(2px);
+        }
+        .cat-btn.active {
+            background: var(--accent-jade);
+            border-color: var(--accent-jade);
+            color: white;
+            box-shadow: 0 2px 8px rgba(74, 123, 109, 0.2);
+        }
+        /* 搜索栏 */
+        .search-wrapper {
+            display: flex;
+            background: white;
+            border-radius: 48px;
+            border: 1px solid rgba(0,0,0,0.05);
+            padding: 0.2rem 0.2rem 0.2rem 1rem;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+        .search-wrapper input {
+            border: none;
+            padding: 0.6rem 0.5rem;
+            width: 200px;
+            background: transparent;
+            outline: none;
+        }
+        .search-wrapper button {
+            background: var(--accent-jade);
+            border: none;
+            border-radius: 40px;
+            padding: 0.5rem 1rem;
+            color: white;
+            cursor: pointer;
+        }
+        /* 故事网格 */
+        .story-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0 3rem;
+        }
+        .story-card {
+            background: rgba(255, 255, 245, 0.9);
+            backdrop-filter: blur(2px);
+            border-radius: var(--border-radius-card);
+            padding: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+            cursor: pointer;
+            border: 1px solid rgba(197, 224, 216, 0.4);
+            box-shadow: var(--shadow-sm);
+        }
+        .story-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.12);
+            border-color: var(--accent-jade);
+        }
+        /* 六大板块分类颜色（新增2个） */
+        .story-card[data-cat="山河自然"] .card-badge { background: var(--color-nature); }
+        .story-card[data-cat="文脉传承"] .card-badge { background: var(--color-heritage); }
+        .story-card[data-cat="文明互通"] .card-badge { background: var(--color-exchange); }
+        .story-card[data-cat="时代生活"] .card-badge { background: var(--color-modern); }
+        .story-card[data-cat="中国历史"] .card-badge { background: var(--color-history); }
+        .story-card[data-cat="中医文化"] .card-badge { background: var(--color-tcm); }
+        .card-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+        }
+        .story-card h3 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        .story-card p {
+            color: var(--ink-soft);
+            font-size: 0.9rem;
+            margin: 0.7rem 0;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        .fav-btn {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: #ccc;
+            transition: 0.2s;
+        }
+        .fav-btn.active-fav {
+            color: #e64b45;
+        }
+        /* 模态框 - 新国风卷轴风格 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: #FFFCF5;
+            max-width: 1200px;
+            width: 100%;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 2rem;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(200, 180, 140, 0.5);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 1.8rem;
+            border-bottom: 1px solid #E8DFD0;
+        }
+        .modal-header h2 {
+            font-size: 1.8rem;
+            font-weight: 500;
+        }
+        .close-modal {
+            font-size: 1.8rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        .modal-body {
+            padding: 1.8rem;
+        }
+        .video-section {
+            background: #F2EBE0;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .mode-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .toggle-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff2e6;
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            cursor: pointer;
+            border: 1px solid var(--accent-jade);
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+        .single-video-container, .comparison-container {
+            transition: 0.2s;
+        }
+        /* 优化视频容器：16:9比例，适配屏幕 */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 比例 */
+            height: 0;
+            overflow: hidden;
+            border-radius: 1rem;
+        }
+        .video-iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #2C2A29;
+        }
+        .lang-selector {
+            padding: 0.4rem 1rem;
+            border-radius: 32px;
+            border: 1px solid #ccc;
+            background: white;
+            margin-top: 0.8rem;
+        }
+        .compare-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        .compare-card {
+            flex: 1;
+            min-width: 280px;
+            background: #F9F3EA;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            border: 1px solid #DDD2C0;
+        }
+        .compare-card h4 {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 0.8rem;
+        }
+        .small-select {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            background: white;
+        }
+        /* 对比视频容器同样用16:9比例 */
+        .compare-video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 0.8rem;
+        }
+        .compare-iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #1e1e1e;
+        }
+        .core-phrases { margin: 1.5rem 0; }
+        .phrase-item {
+            background: rgba(255, 250, 240, 0.8);
+            border-left: 4px solid var(--accent-jade);
+            padding: 0.8rem 1rem;
+            margin: 0.8rem 0;
+            border-radius: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+        .demo-btn {
+            background: #E8DCC8;
+            border: none;
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            cursor: pointer;
+        }
+        .culture-card {
+            background: #FFF7EB;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            margin-top: 1rem;
+            border-left: 3px solid var(--accent-jade);
+        }
+        /* 手语对比选择弹窗 */
+        .compare-select-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 9999;
+            justify-content: center; align-items: center;
+        }
+        .compare-select-box {
+            background: #FFFCF5;
+            width: 90%; max-width: 500px;
+            padding: 2rem; border-radius: 20px;
+            text-align: center;
+        }
+        .compare-select-box h3 {
+            margin-bottom: 1.5rem; color: var(--accent-jade);
+        }
+        .compare-lang-btn {
+            display: block; width: 100%;
+            padding: 12px; margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            background: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .compare-lang-btn:hover {
+            background: #f2ebe0; border-color: var(--accent-jade);
+        }
+        .compare-cancel {
+            margin-top: 1rem;
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: none;
+            background: #eee;
+            cursor: pointer;
+        }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem 0 1rem;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            color: var(--ink-soft);
+            font-size: 0.8rem;
+        }
+        @media (max-width: 780px) {
+            .compare-row { flex-direction: column; }
+            .container { padding: 1rem; }
+            .modal {
+                padding: 0.5rem;
+                align-items: flex-start;
+            }
+            .modal-content {
+                margin-top: 1rem;
+                border-radius: 1rem;
+                width: 98%;
+            }
+            .modal-body {
+                padding: 1rem;
+            }
+            .video-section {
+                padding: 0.8rem;
+            }
+        }
+        button:focus-visible, a:focus-visible {
+            outline: 2px solid var(--accent-jade);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo"><i class="fas fa-hands-helping"></i> <span>语桥通世界</span></div>
+        <div class="sub"><span>轻量化AI手语 · 中国微故事</span><span><i class="fas fa-globe-asia"></i> </span></div>
+    </div>
+    <div class="action-bar">
+        <div class="categories">
+            <button class="cat-btn active" data-cat="all">全部</button>
+            <button class="cat-btn" data-cat="山河自然">🏔️ 山河自然 | Nature</button>
+            <button class="cat-btn" data-cat="文脉传承">📜 文脉传承 | Heritage</button>
+            <button class="cat-btn" data-cat="文明互通">🕊️ 文明互通 | Exchange</button>
+            <button class="cat-btn" data-cat="时代生活">🌾 时代生活 | Modern Life</button>
+            <button class="cat-btn" data-cat="中国历史">📜 中国历史 | History</button>
+            <button class="cat-btn" data-cat="中医文化">🌿 中医文化 | TCM</button>
+        </div>
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" placeholder="搜索故事标题...">
+            <button id="searchBtn"><i class="fas fa-search"></i></button>
+        </div>
+    </div>
+    <div id="storyGrid" class="story-grid"></div>
+    <footer><p>🌱 语桥通—AI手语驱动的听障赋能者 | 我们相信技术的终极目标是消弭差异 促进教育公平 </p></footer>
+</div>
+<!-- 主模态框 -->
+<div id="storyModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">故事标题</h2>
+            <button class="close-modal" id="closeModalBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="video-section">
+                <div class="mode-toggle">
+                    <span><i class="fas fa-hand-peace"></i> 手语对比工具</span>
+                    <label class="toggle-switch" id="openCompareBtn">
+                        <i class="fas fa-clone"></i> <span>开启对比播放</span>
+                    </label>
+                </div>
+                <!-- 单视频 -->
+                <div id="singleVideoContainer">
+                    <div class="video-wrapper">
+                        <iframe id="singleIframe" class="video-iframe" src="" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <!-- 双视频对比 -->
+                <div id="comparisonContainer" style="display:none;">
+                    <div class="compare-row">
+                        <div class="compare-card">
+                            <h4><span id="leftLabel">左侧手语</span></h4>
+                            <div class="compare-video-wrapper">
+                                <iframe id="leftIframe" class="compare-iframe" src="" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                        <div class="compare-card">
+                            <h4><span id="rightLabel">右侧手语</span></h4>
+                            <div class="compare-video-wrapper">
+                                <iframe id="rightIframe" class="compare-iframe" src="" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="core-phrases">
+                <h3><i class="fas fa-hands"></i> 核心句手语演示</h3>
+                <div id="phraseList"></div>
+            </div>
+            <div class="culture-card">
+                <h4><i class="fas fa-leaf"></i> 文化拓展</h4>
+                <p id="cultureText"></p>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- 对比选择弹窗 -->
+<div id="compareSelectModal" class="compare-select-modal">
+    <div class="compare-select-box">
+        <h3>选择对比的手语种类</h3>
+        <button class="compare-lang-btn" data-lang1="zh" data-lang2="sv">CSL 中国 ↔LESSA 萨尔瓦多</button>
+        <button class="compare-lang-btn" data-lang1="zh" data-lang2="en">CSL 中国 ↔ ASL 美国</button>
+        <button class="compare-lang-btn" data-lang1="sv" data-lang2="en"LESSA 萨尔瓦多 ↔ ASL 美国</button>
+        <button class="compare-cancel" id="cancelCompare">取消</button>
+    </div>
+</div>
+<script>
+    // ----- 你原本的视频地址 -----
+    const YELLOW_RIVER_VIDEOS = {
+        zh: "https://share.plvideo.cn/front/video/view?vid=r9de7e13abc398be33768452312f9ece_r",
+        sv: "https://share.plvideo.cn/front/video/view?vid=r9de7e13ab3ab0c1ff3f490e61b857f4_r",
+        en: "https://share.plvideo.cn/front/video/view?vid=r9de7e13ab727b4df68daf1b243585c7_r"
+    };
+
+    // 语种名称映射
+    const LANG_NAMES = {
+        zh: "CSL 中国手语",
+        sv: "LESSA 萨尔瓦多手语",
+        en: "ASL 美国手语"
+    };
+
+    // 六大板块英文名（自动显示在卡片标签）
+    const CAT_NAMES = {
+        "山河自然": "山河自然 | Nature",
+        "文脉传承": "文脉传承 | Heritage",
+        "文明互通": "文明互通 | Exchange",
+        "时代生活": "时代生活 | Modern Life",
+        "中国历史": "中国历史 | History",
+        "中医文化": "中医文化 | TCM"
+    };
+
+    // ----- 故事数据（全部自带中英双语，100%准确）-----
+    const storiesData = [
+        { 
+            id: 1, 
+            title: "黄河入海流 | The Yellow River Flows into the Sea", 
+            category: "山河自然", 
+            summary: "黄河，中华民族的母亲河，奔腾万里汇入渤海。\nThe Yellow River, the mother river of China, flows thousands of miles into the Bohai Sea.", 
+            content: "黄河从青藏高原出发，经过九省，最终流入渤海，孕育了灿烂的华夏文明。\nStarting from the Qinghai-Tibet Plateau, the Yellow River flows through nine provinces and finally empties into the Bohai Sea, nurturing the splendid Chinese civilization.", 
+            culture: "黄河被誉为‘母亲河’，每年携带约16亿吨泥沙，塑造了华北平原。\nKnown as the Mother River, the Yellow River carries about 1.6 billion tons of silt annually, shaping the North China Plain.", 
+            corePhrases: [
+                "黄河是中华民族的母亲河 | The Yellow River is the mother river of the Chinese nation",
+                "她穿越九省，奔流到海 | It flows through nine provinces into the sea",
+                "黄河文化是中华文明的摇篮 | Yellow River culture is the cradle of Chinese civilization"
+            ], 
+            hasRealVideos: true, 
+            videoMap: YELLOW_RIVER_VIDEOS 
+        },
+        { 
+            id: 2, 
+            title: "孔子与仁 | Confucius and Benevolence", 
+            category: "文脉传承", 
+            summary: "儒家思想核心‘仁’，两千年来塑造中华精神。\nBenevolence, the core of Confucianism, has shaped Chinese spirit for two thousand years.", 
+            content: "孔子提出‘仁者爱人’，强调人与人之间的尊重与关爱，影响深远。\nConfucius proposed that 'the benevolent love others', emphasizing respect and care between people, with far-reaching influence.", 
+            culture: "《论语》中‘仁’出现109次，是孔子思想的核心，传播到东亚及世界。\n'Benevolence' appears 109 times in The Analects, the core of Confucius' thought, spreading to East Asia and the world.", 
+            corePhrases: [
+                "仁者，爱人也 | The benevolent love others",
+                "己所不欲，勿施于人 | Do not do to others what you do not want done to yourself",
+                "儒家思想连接古今 | Confucianism connects past and present"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 3, 
+            title: "丝路驼铃 | Camel Bells on the Silk Road", 
+            category: "文明互通", 
+            summary: "古丝绸之路连接东西方文明，文化交流的桥梁。\nThe ancient Silk Road connects Eastern and Western civilizations, a bridge for cultural exchange.", 
+            content: "张骞出使西域，丝绸、瓷器、造纸术传入西方，也带来葡萄、胡桃。\nZhang Qian's mission to the Western Regions introduced silk, porcelain and papermaking to the West, and brought grapes and walnuts.", 
+            culture: "‘一带一路’延续丝路精神，促进文明互鉴，迄今已有150多个国家参与。\nThe Belt and Road continues the Silk Road spirit, promoting mutual learning among civilizations, with over 150 countries participating so far.", 
+            corePhrases: [
+                "丝绸之路连接东西方 | The Silk Road connects East and West",
+                "驼铃声声传递友谊 | Camel bells convey friendship",
+                "今天的一带一路续写传奇 | Today's Belt and Road continues the legend"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 4, 
+            title: "高铁上的中国 | China on High-Speed Rail", 
+            category: "时代生活", 
+            summary: "中国高铁重塑出行方式，展现现代创新速度。\nChina's high-speed rail reshapes travel and shows modern innovation speed.", 
+            content: "从京津城际到复兴号，中国高铁里程世界第一，便捷亿万人民。\nFrom Beijing-Tianjin Intercity to Fuxing, China has the world's longest high-speed rail network, benefiting hundreds of millions.", 
+            culture: "高铁技术已出口至印尼、老挝等国，成为‘中国名片’。\nHigh-speed rail technology has been exported to Indonesia, Laos and other countries, becoming a 'China calling card'.", 
+            corePhrases: [
+                "高铁让天涯若比邻 | High-speed rail makes the world close",
+                "中国速度走向世界 | China's speed goes global",
+                "科技改善生活 | Technology improves life"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 5, 
+            title: "敦煌飞天 | Dunhuang Flying Apsaras", 
+            category: "文脉传承", 
+            summary: "莫高窟壁画飞天，丝路多元文化交融的见证。\nFlying apsaras in Mogao Grottoes murals witness the multicultural integration of the Silk Road.", 
+            content: "敦煌壁画中的飞天姿态优美，融合了印度、希腊与中原艺术风格。\nThe flying apsaras in Dunhuang murals are graceful, integrating Indian, Greek and Central Plains art styles.", 
+            culture: "敦煌学成为国际显学，数字敦煌让千年艺术永续。\nDunhuang Studies has become an international discipline, and Digital Dunhuang preserves millennial art forever.", 
+            corePhrases: [
+                "敦煌是艺术宝库 | Dunhuang is an art treasure",
+                "飞天象征自由与梦想 | Flying apsaras symbolize freedom and dreams",
+                "文明因交流而多彩 | Civilizations are colorful due to exchanges"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 6, 
+            title: "茶马古道 | Ancient Tea-Horse Road", 
+            category: "文明互通", 
+            summary: "茶马古道，汉藏交流的传奇商道。\nThe Ancient Tea-Horse Road, a legendary trade route for Han-Tibetan exchanges.", 
+            content: "马帮驮着茶叶、盐巴穿越横断山脉，促进了民族融合与经济往来。\nCaravans carried tea and salt across the Hengduan Mountains, promoting ethnic integration and economic exchanges.", 
+            culture: "古道沿途留下了多民族文化印记，成为世界文化遗产预备名录。\nThe ancient road leaves multi-ethnic cultural marks, on the World Heritage Tentative List.", 
+            corePhrases: [
+                "茶马古道连接高原与平原 | The road connects plateau and plain",
+                "马帮精神是坚韧与友谊 | Caravan spirit is tenacity and friendship",
+                "古道新篇，文旅融合 | New chapter of ancient road, integration of culture and tourism"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 7, 
+            title: "二十四节气 | The 24 Solar Terms", 
+            category: "山河自然", 
+            summary: "古人的智慧，指导农耕与生活。\nThe wisdom of the ancients guides farming and daily life.", 
+            content: "立春、雨水……节气反映自然节律，2016年列入人类非遗。\nStart of Spring, Rain Water... solar terms reflect natural rhythms, inscribed on UNESCO intangible heritage in 2016.", 
+            culture: "‘节气’蕴含天人合一哲学，影响东亚文化圈。\nSolar terms embody the philosophy of harmony between man and nature, influencing the East Asian cultural sphere.", 
+            corePhrases: [
+                "节气是时间的智慧 | Solar terms are wisdom of time",
+                "人与自然和谐共生 | Harmony between man and nature",
+                "冬至饺子夏至面 | Dumplings on Winter Solstice, noodles on Summer Solstice"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 8, 
+            title: "共享经济新风尚 | New Trend of Sharing Economy", 
+            category: "时代生活", 
+            summary: "共享单车、移动支付，中国式便捷生活。\nShared bikes, mobile payment, a Chinese-style convenient life.", 
+            content: "扫码骑车，手机支付，共享理念引领绿色出行和资源高效利用。\nScan to ride, pay by phone, sharing leads green travel and efficient resource use.", 
+            culture: "中国数字经济发展迅猛，为全球提供创新范本。\nChina's digital economy develops rapidly, providing an innovative model for the world.", 
+            corePhrases: [
+                "共享让生活更便捷 | Sharing makes life more convenient",
+                "绿色出行保护地球 | Green travel protects the earth",
+                "科技向善服务大众 | Technology for good serves the public"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 9, 
+            title: "春日山河 | Spring Mountains and Rivers", 
+            category: "山河自然", 
+            summary: "春日来临，草木发芽，万物焕发新生。\nSpring comes, plants sprout, and everything revives.", 
+            content: "春天到来，大地回暖，人们走进自然踏青散步，感受山水风光，尊重自然、爱护环境。\nSpring warms the earth; people walk in nature, enjoy mountains and rivers, respect and protect the environment.", 
+            culture: "人与自然和谐共生是中华传统生态智慧，守护绿水青山代代相传。\nHarmony between man and nature is traditional Chinese ecological wisdom, passed down through generations.", 
+            corePhrases: [
+                "春天到来，万物新生 | Spring comes, everything revives",
+                "人们走进自然，欣赏山水 | People go into nature and enjoy mountains and rivers",
+                "人与自然和谐共处 | Man and nature live in harmony"
+            ], 
+            hasRealVideos: true, 
+            videoMap: {
+                zh: "https://share.plvideo.cn/front/video/view?vid=r9de7e13ab44e5b1d3a926d15ff80728_r",
+                en: "https://share.plvideo.cn/front/video/view?vid=r9de7e13ab342a9f13ce3a019067dbb5_r",
+                sv: ""
+            }
+        },
+        { 
+            id: 10, 
+            title: "传统节日 | Traditional Festivals", 
+            category: "文脉传承", 
+            summary: "传统佳节家人相聚，分享美食，诉说牵挂。\nFamilies gather during festivals, share food and express care.", 
+            content: "节日是温暖的文化记忆，家人团圆相伴，习俗代代相传，藏着礼仪与善意。\nFestivals are warm cultural memories; family reunion and customs pass down with etiquette and kindness.", 
+            culture: "中秋、春节等传统节日承载亲情与团圆，是中华文化重要符号。\nMid-Autumn, Spring Festival and others carry family love and reunion, key symbols of Chinese culture.", 
+            corePhrases: [
+                "传统节日，代表团圆 | Traditional festivals represent reunion",
+                "家人相聚，彼此温暖 | Families gather and warm each other",
+                "传统文化，代代传承 | Traditional culture passes down through generations"
+            ], 
+           hasRealVideos: true, 
+            videoMap: {
+                zh: "https://share.plvideo.cn/front/video/view?vid=r9de7e13ab45e34913de4d3afa1b57c6_r",
+                en: "https://share.plvideo.cn/front/video/view?vid=r9de7e13abbc055b899e339a1f3e6e44_r",
+                sv: ""
+            }
+        },
+        { 
+            id: 11, 
+            title: "匠心传承 | Inheritance of Craftsmanship", 
+            category: "文脉传承", 
+            summary: "匠人坚守传统手艺，用心打磨每一件作品。\nArtisans uphold traditional crafts and polish every work carefully.", 
+            content: "匠人以耐心、专注、认真坚守初心，让古老技艺延续，展现东方朴素之美。\nArtisans keep their original aspiration with patience and focus, inheriting ancient skills and showing Oriental simplicity.", 
+            culture: "传统手艺是非物质文化遗产，匠心精神是中华文化的宝贵品质。\nTraditional crafts are intangible cultural heritage; craftsmanship is a precious quality of Chinese culture.", 
+            corePhrases: [
+                "匠人坚守传统手艺 | Artisans uphold traditional crafts",
+                "用心做事，坚持热爱 | Work with heart and persist in love",
+                "美好文化不断传承 | Beautiful culture keeps inheriting"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 12, 
+            title: "丝路友好 | Silk Road Friendship", 
+            category: "文明互通", 
+            summary: "古丝绸之路连接各国，促进文明交流互鉴。\nThe ancient Silk Road connects countries and promotes mutual learning among civilizations.", 
+            content: "丝绸之路连接东西方，互通往来、交换物资，如今延续友好，拉近世界距离。\nThe Silk Road connects East and West, exchanges goods, and continues friendship to bring the world closer.", 
+            culture: "丝路精神是和平、友好、开放、包容，推动人类文明共同发展。\nSilk Road spirit is peace, friendship, openness and inclusiveness, promoting common development of human civilization.", 
+            corePhrases: [
+                "丝路连接不同文明 | The Silk Road connects different civilizations",
+                "各国交流，彼此理解 | Countries communicate and understand each other",
+                "友好相处，文明互鉴 | Live friendly and learn from each other"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 13, 
+            title: "乡村新生 | Rural Revitalization", 
+            category: "时代生活", 
+            summary: "乡村焕发新模样，环境整洁，生活安稳美好。\nVillages take on a new look with clean environment and stable, beautiful life.", 
+            content: "乡村发展日新月异，人们耕耘热爱生活，家乡越来越美丽宜居。\nRural development changes rapidly; people work hard and love life, making hometown more beautiful and livable.", 
+            culture: "乡村振兴让普通百姓过上安稳温暖日子，书写中国式幸福。\nRural revitalization brings stable and warm life to ordinary people, writing Chinese-style happiness.", 
+            corePhrases: [
+                "乡村不断发展进步 | Rural areas keep developing and progressing",
+                "人们热爱美好生活 | People love a better life",
+                "平凡生活，温暖向上 | Ordinary life, warm and positive"
+            ], 
+            hasRealVideos: false 
+        },
+
+        // ==================== 新增：中国历史故事 ====================
+        { 
+            id: 14, 
+            title: "中华五千年 | 5000 Years of China", 
+            category: "中国历史", 
+            summary: "中华文明源远流长，五千年绵延不断。\nChinese civilization has a long history of 5,000 years.", 
+            content: "从炎黄时代到现代中国，文明一脉相承，创造辉煌成就。\nFrom Yanhuang era to modern China, civilization continues and creates brilliant achievements.", 
+            culture: "中华文明是世界上唯一未曾中断的古老文明。\nChinese civilization is the only ancient civilization that has never been interrupted.", 
+            corePhrases: [
+                "中华文明五千年 | 5000 years of Chinese civilization",
+                "历史悠久，一脉相承 | Long history, continuous inheritance",
+                "文明辉煌，影响世界 | Brilliant civilization, influencing the world"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 15, 
+            title: "四大发明 | Four Great Inventions", 
+            category: "中国历史", 
+            summary: "造纸术、印刷术、火药、指南针，改变世界。\nPapermaking, printing, gunpowder, compass changed the world.", 
+            content: "四大发明推动人类文明进步，影响全球历史进程。\nFour Great Inventions promoted human progress and shaped global history.", 
+            culture: "四大发明是中国对世界文明的伟大贡献。\nThey are great contributions of China to world civilization.", 
+            corePhrases: [
+                "四大发明造福世界 | Four Great Inventions benefit the world",
+                "推动文明不断进步 | Promote continuous progress of civilization",
+                "中国智慧，世界共享 | Chinese wisdom shared by the world"
+            ], 
+            hasRealVideos: false 
+        },
+
+        // ==================== 新增：中医文化故事 ====================
+        { 
+            id: 16, 
+            title: "中医智慧 | TCM Wisdom", 
+            category: "中医文化", 
+            summary: "中医传承千年，讲究天人合一、辨证施治。\nTCM inherits thousands of years, emphasizing harmony and treatment.", 
+            content: "望闻问切、针灸草药，守护健康，服务百姓。\nFour diagnoses, acupuncture and herbs protect people's health.", 
+            culture: "中医2010年列入人类非物质文化遗产代表作。\nTCM was inscribed on UNESCO intangible heritage in 2010.", 
+            corePhrases: [
+                "中医传承千年智慧 | TCM inherits thousand-year wisdom",
+                "天人合一，辨证施治 | Harmony between man and nature",
+                "守护健康，服务民生 | Protect health and serve people"
+            ], 
+            hasRealVideos: false 
+        },
+        { 
+            id: 17, 
+            title: "针灸养生 | Acupuncture Health", 
+            category: "中医文化", 
+            summary: "针灸疏通经络，调和气血，养生保健。\nAcupuncture unblocks meridians and regulates health.", 
+            content: "小小银针，调理身体，流传海外，造福世界。\nSmall silver needles regulate body and benefit the world.", 
+            culture: "针灸已传播到180多个国家和地区。\nAcupuncture has spread to over 180 countries and regions.", 
+            corePhrases: [
+                "针灸疏通经络气血 | Acupuncture unblocks meridians",
+                "传统医术，国际认可 | Traditional medicine, internationally recognized",
+                "中医养生，守护健康 | TCM health preserves wellness"
+            ], 
+            hasRealVideos: false 
+        }
+    ];
+
+    let currentFavorites = JSON.parse(localStorage.getItem('yq_favorites')) || [];
+    let currentFilter = "all";
+    let currentSearch = "";
+    let currentOpenStory = null;
+
+    // 震动反馈
+    function vibrateFeedback() { if (window.navigator?.vibrate) window.navigator.vibrate(20); }
+
+    // 渲染故事卡片
+    function renderStoryCards() {
+        let filtered = storiesData.filter(s => (currentFilter==="all"||s.category===currentFilter) && (s.title.includes(currentSearch)||s.summary.includes(currentSearch)));
+        const grid = document.getElementById('storyGrid');
+        if(filtered.length===0) { grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem;">📖 暂无故事</div>`; return; }
+        grid.innerHTML = filtered.map(s => `
+            <div class="story-card" data-id="${s.id}" data-cat="${s.category}">
+                <div class="card-badge">${CAT_NAMES[s.category] || s.category}</div>
+                <h3>${escapeHtml(s.title)}</h3>
+                <p style="white-space: pre-line;">${escapeHtml(s.summary)}</p>
+                <div class="card-footer">
+                    <span style="font-size:0.75rem;"><i class="far fa-eye"></i> 点击阅览</span>
+                    <button class="fav-btn ${isFav(s.id)?'active-fav':''}" data-id="${s.id}">
+                        <i class="${isFav(s.id)?'fas':'far'} fa-heart"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.story-card').forEach(card => {
+            const id = parseInt(card.dataset.id);
+            card.addEventListener('click', () => {
+                const story = storiesData.find(s=>s.id===id);
+                if(story) openModal(story);
+            });
+            const fav = card.querySelector('.fav-btn');
+            fav.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const sid = parseInt(fav.dataset.id);
+                if(isFav(sid)) currentFavorites = currentFavorites.filter(fid=> fid!==sid);
+                else currentFavorites.push(sid);
+                localStorage.setItem('yq_favorites', JSON.stringify(currentFavorites));
+                renderStoryCards();
+            });
+        });
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function isFav(id) { return currentFavorites.includes(id); }
+
+    // 打开模态框
+    function openModal(story) {
+        currentOpenStory = story;
+        document.getElementById('modalTitle').innerText = story.title;
+        document.getElementById('cultureText').innerText = story.culture;
+        document.getElementById('phraseList').innerHTML = story.corePhrases.map(p => `
+            <div class="phrase-item">
+                <span style="white-space: pre-line;">📖 ${escapeHtml(p)}</span>
+                <button class="demo-btn">🤟 演示</button>
+            </div>
+        `).join('');
+        const singleIframe = document.getElementById('singleIframe');
+        singleIframe.src = story.hasRealVideos ? story.videoMap.zh : "";
+        document.getElementById('storyModal').style.display = 'flex';
+        document.getElementById('singleVideoContainer').style.display = 'block';
+        document.getElementById('comparisonContainer').style.display = 'none';
+    }
+
+    // ========== 对比播放功能（自动显示国家名称）==========
+    document.getElementById('openCompareBtn').addEventListener('click', () => {
+        if (!currentOpenStory || !currentOpenStory.hasRealVideos) {
+            alert('⚠️ 该故事暂无对比视频');
+            return;
+        }
+        document.getElementById('compareSelectModal').style.display = 'flex';
+    });
+
+    // 选择对比组合 → 自动更新左右标签
+    document.querySelectorAll('.compare-lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const l1 = btn.dataset.lang1;
+            const l2 = btn.dataset.lang2;
+            const map = currentOpenStory.videoMap;
+            document.getElementById('leftIframe').src = map[l1];
+            document.getElementById('rightIframe').src = map[l2];
+            
+            // 自动替换“左侧手语/右侧手语”为真实语种
+            document.getElementById('leftLabel').innerText = LANG_NAMES[l1];
+            document.getElementById('rightLabel').innerText = LANG_NAMES[l2];
+            
+            document.getElementById('singleVideoContainer').style.display = 'none';
+            document.getElementById('comparisonContainer').style.display = 'block';
+            document.getElementById('compareSelectModal').style.display = 'none';
+        });
+    });
+
+    // 取消对比
+    document.getElementById('cancelCompare').addEventListener('click', () => {
+        document.getElementById('compareSelectModal').style.display = 'none';
+    });
+
+    // 关闭模态框
+    document.getElementById('closeModalBtn').onclick = () => {
+        document.getElementById('storyModal').style.display = 'none';
+    };
+
+    // 分类 + 搜索
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.cat;
+            renderStoryCards();
+        });
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', ()=>{
+        currentSearch = document.getElementById('searchInput').value.trim();
+        renderStoryCards();
+    });
+
+    // 初始化
+    renderStoryCards();
+</script>
+</body>
+</html>
